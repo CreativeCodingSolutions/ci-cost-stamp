@@ -1,0 +1,31 @@
+name: "CI Cost Stamp"
+description: "Stamp cost on every GitHub Actions run. See what each CI run costs — right on the PR."
+author: "CreativeCodingSolutions"
+branding:
+  icon: "dollar-sign"
+  color: "green"
+
+inputs:
+  github-token:
+    description: "GitHub token for API access"
+    required: false
+    default: ${{ github.token }}
+  comment:
+    description: "Post a cost comment on the triggering PR or commit"
+    required: false
+    default: "true"
+  custom-rate:
+    description: "Override auto-detected runner rate ($/min). Leave empty for auto-detect."
+    required: false
+    default: ""
+
+runs:
+  using: "composite"
+  steps:
+    - name: "Calculate and stamp CI cost"
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.github-token }}
+        INPUT_COMMENT: ${{ inputs.comment }}
+        INPUT_RATE: ${{ inputs.custom-rate }}
+      run: ${{ github.action_path }}/scripts/stamp.sh
